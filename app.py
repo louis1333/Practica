@@ -96,7 +96,7 @@ def delete(tarea_id):
     tarea = buscar_tarea_por_id(tarea_id)
     if tarea:
         tareas.remove(tarea)
-        conn.execute("DELETE FROM tareas WHERE id = ?", (tarea_id))
+        conn.execute("DELETE FROM tareas WHERE id = ?", (tarea_id,))
         conn.commit()
     return redirect(url_for('index'))
 
@@ -108,25 +108,23 @@ def estado(tarea_id):
         return redirect(url_for('index'))
 
     if tarea.estado == "sin iniciar":
-        if tarea.fechaIn <= hoy:
-            tarea.estado = "en proceso"
-            conn.execute(
-                "UPDATE tareas SET estado = ? WHERE id = ?",
-                (tarea.estado, tarea.id)
-            )
-            conn.commit()
+        
+        tarea.estado = "en proceso"
+        conn.execute(
+            "UPDATE tareas SET estado = ? WHERE id = ?",
+            (tarea.estado, tarea.id)
+        )
+        conn.commit()
             
         return redirect(url_for('index'))
     
     if tarea.estado == "en proceso":
-        if tarea.fechaIn <= hoy:
-            tarea.estado = "finalizado"
-            tarea.fechaFi = hoy
-            conn.execute(
+        tarea.estado = "finalizado"
+        tarea.fechaFi = hoy
+        conn.execute(
                 "UPDATE tareas SET estado = ?, fechaFi = ? WHERE id = ?",
-                (tarea.estado, tarea.fechaFi, tarea.id)
-            )
-            conn.commit()
+                (tarea.estado, tarea.fechaFi, tarea.id)            )
+        conn.commit()
             
         return redirect(url_for('index'))
 
