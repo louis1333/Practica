@@ -16,13 +16,12 @@
         <form action="/add" method="POST" class="row g-2 justify-content-center mb-4">
 
             <div class="col-md-3">
-                <input type="text" name="task" maxlength="25" class="form-control"
-                    placeholder="Nombre tarea" required>
+                <input type="text" name="task" maxlength="25" class="form-control" placeholder="Nombre tarea" required>
             </div>
 
             <div class="col-md-4">
-                <textarea name="desc" maxlength="300" class="form-control"
-                    placeholder="Descripción" required></textarea>
+                <textarea name="desc" maxlength="300" class="form-control" placeholder="Descripción"
+                    required></textarea>
             </div>
 
 
@@ -61,7 +60,7 @@
             {% endif %}
             {% endfor %}
         </ul>
-        
+
         <ul class="list-group">
             <h4>En proceso</h4>
             {% for p in tareas %}
@@ -74,7 +73,7 @@
                     <p class="texto">Fecha estimada: {{p.fechaIn }}</p>
 
                 </div>
-                
+
                 <div class="btn-group">
 
                     <a href="/estado/{{ p.id }}" class="btn btn-sm btn-success">Finalizar</a>
@@ -87,7 +86,7 @@
             {% endif %}
             {% endfor %}
         </ul>
-        
+
         <ul class="list-group">
             <h4>Finalizado</h4>
             {% for p in tareas %}
@@ -97,7 +96,7 @@
                 <strong>{{ p.titulo }}</strong>
 
                 <div class="btn-group">
-                    
+
                     <a href="/read/{{ p.id }}" class="btn btn-sm btn-info">Mostrar</a>
                     <a href="/delete/{{ p.id }}" class="btn btn-sm btn-danger">Eliminar</a>
                 </div>
