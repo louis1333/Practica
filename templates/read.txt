@@ -124,4 +124,5 @@ conn.execute('''CREATE  TABLE tareas
              fechaIn TEXT NOT NULL,
              fechaFi TEXT);''')
 conn.commit
+a
     busqueda = "INSERT INTO tareas (id, titulo, descripcion, estado, fechaIn, fechaFi) VALUES () '"+str(tareas.index(temp))+"', '"+titulo+"', '"+desc+"', '"+estado+"', '"+fechaIn+"', '')"
