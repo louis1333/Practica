@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Tarea</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+    <main class="container mt-4">
+
+        <h1 class="text-center mb-4">Editar Tarea</h1>
+
+        <form action="/edit/{{ task.id }}" method="POST"
+            class="row g-3 justify-content-center">
+
+            <div class="col-md-4">
+                <input type="text" name="task" maxlength="25"
+                    value="{{ task.titulo }}"
+                    class="form-control"
+                    placeholder="Nombre tarea"
+                    required>
+            </div>
+
+            <div class="col-md-5">
+                <textarea name="desc" maxlength="300"
+                    class="form-control"
+                    placeholder="Descripción"
+                    required>{{ task.descripcion }}</textarea>
+            </div>
+
+            <div class="col-md-3">
+                <select name="est" class="form-select" required>
+                    <option value="">Seleccione estado</option>
+                    <option value="sin iniciar"
+                        {% if task.estado == "sin iniciar" %}selected{% endif %}>
+                        Sin iniciar
+                    </option>
+                    <option value="en proceso"
+                        {% if task.estado == "en proceso" %}selected{% endif %}>
+                        En proceso
+                    </option>
+                    <option value="finalizado"
+                        {% if task.estado == "finalizado" %}selected{% endif %}>
+                        Finalizado
+                    </option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <input type="date" name="fechaIn"
+                    min="{{ hoy }}"
+                    value="{{ task.fecha_fin }}"
+                    class="form-control"
+                    required>
+            </div>
+
+            <div class="col-12 d-flex justify-content-center gap-2">
+                <button type="submit" class="btn btn-success">
+                    Actualizar
+                </button>
+                <a href="/" class="btn btn-secondary">
+                    Cancelar
+                </a>
+            </div>
+
+        </form>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

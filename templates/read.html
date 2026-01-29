@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leer Tarea</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+    <main class="container mt-4">
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+
+                <h1 class="card-title text-center mb-4">
+                    {{ tarea.titulo }}
+                </h1>
+
+                <p class="card-text">
+                    <strong>Descripción:</strong><br>
+                    {{ tarea.descripcion }}
+                </p>
+
+                <p class="card-text">
+                    <strong>Estado:</strong>
+                    <span class="badge 
+                        {% if tarea.estado == 'finalizado' %}bg-success
+                        {% elif tarea.estado == 'en proceso' %}bg-warning text-dark
+                        {% else %}bg-secondary{% endif %}">
+                        {{ tarea.estado }}
+                    </span>
+                </p>
+
+                <p class="card-text">
+                    <strong>Fecha inicio:</strong> {{ tarea.fechaIn }}
+                </p>
+
+                <p class="card-text">
+                    <strong>Fecha fin:</strong> {{ tarea.fechaFi }}
+                </p>
+
+                <div class="d-flex justify-content-center gap-2 mt-4">
+                    <a href="/" class="btn btn-secondary">
+                        Volver
+                    </a>
+                    {% if not tarea.estado == "finalizado": %}
+                    <a href="/edit/{{ tarea.id }}" class="btn btn-primary">
+                        Editar
+                    </a>
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

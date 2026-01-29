@@ -1,0 +1,149 @@
+
+from flask import Flask, render_template, request, redirect, url_for, jsonify
+from datetime import date
+import sqlite3
+
+conn = sqlite3.connect('ejemplo.db', check_same_thread=False)
+app = Flask(__name__)
+
+tareas = []
+
+class Tarea:
+
+    def __init__(self, id, titulo, descripcion, estado, fechaIn, fechaFi):
+        self.id = id
+        self.titulo = titulo
+        self.descripcion = descripcion
+        self.estado = estado
+        self.fechaIn = fechaIn
+        self.fechaFi = fechaFi
+
+    def mostrarTarea(self):
+        return f"""
+        Tarea: {self.titulo}
+        Descripcion: {self.descripcion}
+        Estado: {self.estado}
+        fechaIn: {self.fechaIn}
+        fechaFi: {self.fechaFi}
+        """
+
+MAX_T = 25
+MAX_D = 300
+hoy = date.today().isoformat()
+def actualizar():
+        cursor = conn.execute("SELECT * from tareas")
+        for row in cursor:
+            titulo = row[1]
+            desc = row[2]
+            est = row[3]
+            fechaIn= row[4]
+            fechaFi = row[5]
+            conn.commit()
+            temp = Tarea(titulo, desc, est, fechaIn, fechaFi)
+            tareas.append(temp)
+        print("tareas actualizadas")
+        print(tareas)
+        
+actualizar()
+
+@app.route('/')
+def index():
+    print("a")
+    print(tareas)
+    print("a")
+    return render_template('index.html', tareas=tareas, hoy=hoy)
+    
+
+
+
+@app.route('/add', methods=['POST'])
+def add():
+    titulo = request.form.get('task')
+    desc = request.form.get('desc')
+    estado = "sin iniciar"
+    fechaIn = request.form.get('fechaIn')
+
+    
+    if len(titulo) > MAX_T or len(desc) > MAX_D:
+        return redirect(url_for('index'))
+
+    
+    fecha_hoy = date.today().isoformat()
+    if fechaIn < fecha_hoy:
+        return redirect(url_for('index'))
+    id = conn.cursor().lastrowid
+    temp = Tarea(id, titulo, desc, estado, fechaIn, "")
+    tareas.append(temp)
+    conn.execute("INSERT INTO tareas (id, titulo, descripcion, estado, fechaIn, fechaFi) VALUES (?,?,?,?,?,?)", (id, titulo, desc, estado, fechaIn, ""))
+    conn.commit()
+
+   
+    return redirect(url_for('index'))
+
+
+@app.route('/delete/<int:tarea_id>', methods=['GET'])
+def delete(tarea_id):
+    if 0 <= tarea_id < len(tareas):
+        tareas.pop(tarea_id)
+        conn.execute("DELETE FROM tareas WHERE id = ?",(str(tarea_id)))
+        conn.commit()
+    return redirect(url_for('index'))
+
+
+
+@app.route('/finalizar/<int:tarea_id>', methods=['GET','POST'])
+def finalizar(tarea_id):
+        if not (tareas[tarea_id].fechaIn > hoy ):
+            tareas[tarea_id].estado="finalizado"
+            tareas[tarea_id].fechaFi=hoy
+            conn.execute("UPDATE tareas SET estado = ? WHERE id = ?", (tareas[tarea_id].estado, str(tarea_id)))
+            conn.commit()
+            return redirect(url_for('index'))
+        return jsonify({
+            'error': 'Fechas incorrectas',
+        'message': 'La fecha de inicio de la tarea es superior a la de finalizacion'
+        })
+
+
+@app.route('/edit/<int:tarea_id>', methods=['GET', 'POST'])
+def edit(tarea_id):
+    if not (0 <= tarea_id < len(tareas)):
+        return redirect(url_for('index'))
+
+    tarea = tareas[tarea_id]
+    estados_validos = ["sin iniciar", "en proceso", "finalizado"]
+
+    if request.method == 'POST':
+        titulo = request.form.get('task', '').strip()
+        desc = request.form.get('desc', '').strip()
+        estado = request.form.get('est')
+        fechaIn = request.form.get('fechaIn')
+
+        if estado not in estados_validos:
+            return redirect(url_for('index'))
+        if len(titulo) > MAX_T or len(desc) > MAX_D:
+            return redirect(url_for('index'))
+        
+        tarea.titulo = titulo
+        tarea.descripcion = desc
+        tarea.estado = estado
+        tarea.fechaIn = fechaIn
+        
+        return redirect(url_for('index'))
+
+    return render_template('edit.html', task=tarea, tarea_id=tarea_id, hoy=hoy)
+
+
+
+@app.route('/read/<int:tarea_id>', methods=['GET'])
+def read(tarea_id):
+    if 0 <= tarea_id < len(tareas):
+        return render_template('read.html', tarea=tareas[tarea_id], tarea_id=tarea_id)
+    return redirect(url_for('index'))
+
+
+
+
+if __name__ == '__main__':
+    app.run(debug=True)
+    

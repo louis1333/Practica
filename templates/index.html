@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicio Inducción</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+    <main class="container mt-4">
+
+        <h1 class="text-center mb-4">Lista de Tareas</h1>
+
+        <form action="/add" method="POST" class="row g-2 justify-content-center mb-4">
+
+            <div class="col-md-3">
+                <input type="text" name="task" maxlength="25" class="form-control"
+                    placeholder="Nombre tarea" required>
+            </div>
+
+            <div class="col-md-4">
+                <textarea name="desc" maxlength="300" class="form-control"
+                    placeholder="Descripción" required></textarea>
+            </div>
+
+
+            <div class="col-md-2">
+                <input type="date" name="fechaIn" min="{{ hoy }}" class="form-control" required>
+            </div>
+
+            <div class="col-md-1 d-grid">
+                <button type="submit" class="btn btn-primary">Agregar</button>
+            </div>
+
+        </form>
+
+        <ul class="list-group">
+            <h4>Sin iniciar</h4>
+            {% for p in tareas %}
+            {% if p.estado == "sin iniciar": %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+
+                <strong>{{ p.titulo }}</strong>
+
+                <div class="btn-group">
+
+                    <a href="/estado/{{ p.id }}" class="btn btn-sm btn-warning">iniciar</a>
+                    <a href="/read/{{ p.id }}" class="btn btn-sm btn-info">Mostrar</a>
+                    <a href="/edit/{{ p.id }}" class="btn btn-sm btn-secondary">Editar</a>
+                    <a href="/delete/{{ p.id }}" class="btn btn-sm btn-danger">Eliminar</a>
+                </div>
+
+            </li>
+            {% endif %}
+            {% endfor %}
+        </ul>
+        
+        <ul class="list-group">
+            <h4>En proceso</h4>
+            {% for p in tareas %}
+            {% if p.estado == "en proceso": %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+
+                <strong>{{ p.titulo }}</strong>
+
+                <div class="btn-group">
+
+                    <a href="/estado/{{ p.id }}" class="btn btn-sm btn-success">Finalizar</a>
+                    <a href="/read/{{ p.id }}" class="btn btn-sm btn-info">Mostrar</a>
+                    <a href="/edit/{{ p.id }}" class="btn btn-sm btn-secondary">Editar</a>
+                    <a href="/delete/{{ p.id }}" class="btn btn-sm btn-danger">Eliminar</a>
+                </div>
+
+            </li>
+            {% endif %}
+            {% endfor %}
+        </ul>
+        
+        <ul class="list-group">
+            <h4>Finalizado</h4>
+            {% for p in tareas %}
+            {% if p.estado == "finalizado": %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+
+                <strong>{{ p.titulo }}</strong>
+
+                <div class="btn-group">
+                    
+                    <a href="/read/{{ p.id }}" class="btn btn-sm btn-info">Mostrar</a>
+                    <a href="/delete/{{ p.id }}" class="btn btn-sm btn-danger">Eliminar</a>
+                </div>
+
+            </li>
+            {% endif %}
+            {% endfor %}
+        </ul>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
